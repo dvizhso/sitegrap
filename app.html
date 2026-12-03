@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteGap — пошук лідів</title>
+  <meta name="description" content="SiteGap — демо-дашборд пошуку бізнесів без сайту.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --surface: #131320;
+      --surface-2: #191928;
+      --border: #27273d;
+      --text: #f5f5f7;
+      --muted: #a1a1b5;
+      --accent: #4F46E5;
+      --accent-2: #8b83ff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --radius: 16px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 18, .86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 20px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent);
+      font-size: 16px;
+      box-shadow: 0 8px 22px rgba(79, 70, 229, .35);
+    }
+
+    .nav { display: flex; align-items: center; gap: 24px; }
+
+    .nav a { color: var(--muted); font-size: 14px; font-weight: 500; }
+
+    .nav a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+      box-shadow: 0 10px 26px rgba(79, 70, 229, .28);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #5b52f0;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(79, 70, 229, .36);
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover { border-color: var(--accent-2); background: rgba(79, 70, 229, .1); }
+
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+
+    .app-main { padding: 48px 0 80px; }
+
+    .app-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid rgba(139, 131, 255, .35);
+      border-radius: 999px;
+      background: rgba(79, 70, 229, .12);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      margin-bottom: 14px;
+    }
+
+    .app-head h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+    }
+
+    .app-head p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+
+    .limit-card {
+      min-width: 290px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .limit-label { font-size: 13px; color: var(--muted); }
+
+    .limit-label strong { color: var(--text); font-size: 16px; }
+
+    .progress {
+      height: 8px;
+      margin-top: 10px;
+      border-radius: 999px;
+      background: #23233a;
+      overflow: hidden;
+    }
+
+    .progress > div {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .5s ease;
+    }
+
+    .search-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .field { display: grid; gap: 7px; }
+
+    .field > span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .field input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #0f0f1a;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input[type="text"]:focus { border-color: var(--accent-2); }
+
+    .radius-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .radius-row strong { color: var(--accent-2); font-size: 13px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .results-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-head h2 { margin: 0; font-size: 17px; }
+
+    .demo-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--warning);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      background: var(--surface-2);
+    }
+
+    tbody tr:hover { background: rgba(79, 70, 229, .06); }
+
+    td.name { font-weight: 600; }
+
+    .rating { color: var(--warning); font-weight: 600; }
+
+    .score {
+      display: inline-block;
+      min-width: 42px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      background: rgba(52, 211, 153, .12);
+      color: var(--success);
+    }
+
+    .score.mid {
+      background: rgba(251, 191, 36, .12);
+      color: var(--warning);
+    }
+
+    .score.low {
+      background: rgba(248, 113, 113, .12);
+      color: #f87171;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 44px 16px;
+      white-space: normal;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5, 5, 10, .78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal[hidden] { display: none; }
+
+    .modal-box {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 18px; }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { color: var(--text); border-color: var(--accent-2); }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f0f1a;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--accent-2); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .search-card { grid-template-columns: 1fr 1fr; }
+      .search-card .btn { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; }
+      .nav { order: 3; width: 100%; overflow-x: auto; }
+      .app-main { padding: 32px 0 60px; }
+      .search-card { grid-template-columns: 1fr; }
+      .results-head { flex-direction: column; align-items: flex-start; }
+      .modal-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="SiteGap — на головну">
+        <span class="logo-icon" aria-hidden="true">🔍</span>
+        <span>SiteGap</span>
+      </a>
+      <nav class="nav" aria-label="Навігація">
+        <a href="index.html#benefits">Переваги</a>
+        <a href="index.html#pricing">Ціни</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+      <a class="btn" href="index.html#pricing">На головну</a>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <div class="app-head">
+      <div>
+        <span class="eyebrow">⚡ Демо-режим · генерація лідів</span>
+        <h1>Пошук клієнтів без сайту</h1>
+        <p>Вкажіть нішу, місто та радіус — SiteGap згенерує приклади лідів для перевірки інтерфейсу.</p>
+      </div>
+
+      <div class="limit-card">
+        <div class="limit-label">Лідів знайдено: <strong id="foundCount">0</strong> / ліміт 150 (Starter)</div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="progressWrap">
+          <div id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <form class="search-card" id="searchForm">
+      <label class="field">
+        <span>Ніша</span>
+        <input type="text" id="niche" placeholder="стоматології" value="стоматології" required>
+      </label>
+      <label class="field">
+        <span>Місто</span>
+        <input type="text" id="city" placeholder="Фрайбург" value="Фрайбург" required>
+      </label>
+      <div class="field">
+        <span>Радіус пошуку</span>
+        <div class="radius-row">
+          <input type="range" id="radius" min="1" max="50" value="10">
+          <strong><span id="radiusValue">10</span> км</strong>
+        </div>
+      </div>
+      <button class="btn" type="submit">Знайти лідів</button>
+    </form>
+
+    <section class="results-card">
+      <div class="results-head">
+        <div>
+          <h2>Результати пошуку</h2>
+          <span class="demo-note">● Демо-дані, не реальні бізнеси</span>
+        </div>
+        <button class="btn btn-outline btn-sm" id="exportBtn" type="button" disabled>Експорт CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Назва</th>
+              <th>Категорія</th>
+              <th>Телефон</th>
+              <th>Рейтинг</th>
+              <th>Відгуки</th>
+              <th>Оцінка ліда</th>
+              <th>Дія</th>
+            </tr>
+          </thead>
+          <tbody id="leadsBody">
+            <tr>
+              <td class="empty" colspan="7">Введіть нішу та місто й натисніть «Знайти лідів».</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="letterModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+      <div class="modal-head">
+        <h3 id="letterTitle">Готовий лист</h3>
+        <button class="modal-close" id="modalClose" type="button" aria-label="Закрити">×</button>
+      </div>
+      <textarea id="letterText" aria-label="Текст листа"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="copyBtn" type="button">Скопіювати</button>
+        <button class="btn" id="doneBtn" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('searchForm');
+      const nicheInput = document.getElementById('niche');
+      const cityInput = document.getElementById('city');
+      const radiusInput = document.getElementById('radius');
+      const radiusValue = document.getElementById('radiusValue');
+      const leadsBody = document.getElementById('leadsBody');
+      const foundCount = document.getElementById('foundCount');
+      const progressBar = document.getElementById('progressBar');
+      const progressWrap = document.getElementById('progressWrap');
+      const exportBtn = document.getElementById('exportBtn');
+      const modal = document.getElementById('letterModal');
+      const letterText = document.getElementById('letterText');
+      const modalClose = document.getElementById('modalClose');
+      const copyBtn = document.getElementById('copyBtn');
+      const doneBtn = document.getElementById('doneBtn');
+
+      let leads = [];
+
+      const prefixes = ['Нова', 'Центр', 'Сімейна', 'Сучасна', 'Перша', 'Клініка', 'Студія', 'Майстерня', 'Профі', 'Ательє'];
+      const suffixes = ['Добро', 'Плюс', 'Стиль', 'Про', 'Лайн', 'Груп', 'Сервіс', 'Хаус', 'Експерт', 'Новація'];
+
+      function capitalize(value) {
+        const text = String(value || '').trim();
+        return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+      }
+
+      function randomFrom(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function randomPhone() {
+        const area = 100 + Math.floor(Math.random() * 800);
+        const first = 100 + Math.floor(Math.random() * 800);
+        const last = 1000 + Math.floor(Math.random() * 9000);
+        return '+49 ' + area + ' ' + first + ' ' + last;
+      }
+
+      function makeLeads(niche, city, count) {
+        const result = [];
+        for (let i = 0; i < count; i += 1) {
+          const name = randomFrom(prefixes) + ' ' + capitalize(niche) + ' ' + randomFrom(suffixes);
+          const rating = (3.5 + Math.random() * 1.5).toFixed(1);
+          result.push({
+            name: name,
+            category: capitalize(niche),
+            phone: randomPhone(),
+            rating: Number(rating),
+            reviews: 8 + Math.floor(Math.random() * 240),
+            score: Math.floor(Math.random() * 101),
+            city: capitalize(city),
+            niche: capitalize(niche),
+          });
+        }
+        return result;
+      }
+
+      function scoreClass(score) {
+        if (score >= 70) return 'score';
+        if (score >= 40) return 'score mid';
+        return 'score low';
+      }
+
+      function renderTable() {
+        leadsBody.textContent = '';
+        if (!leads.length) {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.className = 'empty';
+          cell.colSpan = 7;
+          cell.textContent = 'Нічого не знайдено. Спробуйте змінити нішу або місто.';
+          row.appendChild(cell);
+          leadsBody.appendChild(row);
+          return;
+        }
+
+        leads.forEach(function (lead) {
+          const row = document.createElement('tr');
+
+          const nameCell = document.createElement('td');
+          nameCell.className = 'name';
+          nameCell.textContent = lead.name;
+
+          const categoryCell = document.createElement('td');
+          categoryCell.textContent = lead.category;
+
+          const phoneCell = document.createElement('td');
+          phoneCell.textContent = lead.phone;
+
+          const ratingCell = document.createElement('td');
+          ratingCell.className = 'rating';
+          ratingCell.textContent = '★ ' + lead.rating.toFixed(1);
+
+          const reviewsCell = document.createElement('td');
+          reviewsCell.textContent = String(lead.reviews);
+
+          const scoreCell = document.createElement('td');
+          const scoreBadge = document.createElement('span');
+          scoreBadge.className = scoreClass(lead.score);
+          scoreBadge.textContent = String(lead.score);
+          scoreCell.appendChild(scoreBadge);
+
+          const actionCell = document.createElement('td');
+          const letterBtn = document.createElement('button');
+          letterBtn.type = 'button';
+          letterBtn.className = 'btn btn-outline btn-sm';
+          letterBtn.textContent = 'Лист';
+          letterBtn.addEventListener('click', function () { openLetter(lead); });
+          actionCell.appendChild(letterBtn);
+
+          row.appendChild(nameCell);
+          row.appendChild(categoryCell);
+          row.appendChild(phoneCell);
+          row.appendChild(ratingCell);
+          row.appendChild(reviewsCell);
+          row.appendChild(scoreCell);
+          row.appendChild(actionCell);
+          leadsBody.appendChild(row);
+        });
+      }
+
+      function updateCounter() {
+        const total = leads.length;
+        const percent = Math.min(100, (total / 150) * 100);
+        foundCount.textContent = String(total);
+        progressBar.style.width = percent + '%';
+        progressWrap.setAttribute('aria-valuenow', String(total));
+        exportBtn.disabled = total === 0;
+      }
+
+      function openLetter(lead) {
+        letterText.value =
+          'Вітаю! Бачу, що у місті ' + lead.city + ' ви — один із найкращих представників категорії «' + lead.niche + '».' +
+          '\n\nЯ вже зробив концепт сайту для ' + lead.name + ' — хочете подивитися? Безкоштовно і без зобов\'язань.' +
+          '\n\nЗ повагою,\n[Ваше ім\'я]';
+        modal.hidden = false;
+        letterText.focus();
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+      }
+
+      function csvValue(value) {
+        return '"' + String(value).replace(/"/g, '""') + '"';
+      }
+
+      function exportCsv() {
+        const header = ['Назва', 'Категорія', 'Телефон', 'Рейтинг', 'Відгуки', 'Оцінка ліда', 'Місто'];
+        const rows = [header].concat(leads.map(function (lead) {
+          return [lead.name, lead.category, lead.phone, lead.rating.toFixed(1), lead.reviews, lead.score, lead.city];
+        }));
+        const csv = '\uFEFF' + rows.map(function (row) {
+          return row.map(csvValue).join(';');
+        }).join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'sitegap-leads.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+      }
+
+      radiusInput.addEventListener('input', function () {
+        radiusValue.textContent = radiusInput.value;
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const niche = nicheInput.value.trim();
+        const city = cityInput.value.trim();
+        if (!niche || !city) return;
+        leads = makeLeads(niche, city, 10);
+        renderTable();
+        updateCounter();
+      });
+
+      exportBtn.addEventListener('click', exportCsv);
+      modalClose.addEventListener('click', closeModal);
+      doneBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !modal.hidden) closeModal();
+      });
+      copyBtn.addEventListener('click', function () {
+        letterText.select();
+        try {
+          document.execCommand('copy');
+          copyBtn.textContent = 'Скопійовано';
+        } catch (error) {
+          copyBtn.textContent = 'Не вдалося';
+        }
+        setTimeout(function () { copyBtn.textContent = 'Скопіювати'; }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>
