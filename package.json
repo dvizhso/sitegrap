@@ -1,0 +1,15 @@
+{
+  "name": "sitegap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SiteGap — лендінг, дашборд і API для пошуку лідів",
+  "scripts": {
+    "start": "node server.js",
+    "save:token": "node scripts/save-github-token.mjs",
+    "publish": "node scripts/publish-github.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

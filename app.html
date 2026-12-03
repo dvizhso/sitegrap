@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SiteGap — пошук лідів</title>
-  <meta name="description" content="SiteGap — демо-дашборд пошуку бізнесів без сайту.">
+  <meta name="description" content="SiteGap — пошук бізнесів без сайту через Apify.">
+  <script>
+    window.LEADS_API_BASE = window.LEADS_API_BASE || '';
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,12 +23,12 @@
       --accent-2: #8b83ff;
       --success: #34d399;
       --warning: #fbbf24;
+      --danger: #f87171;
       --radius: 16px;
       --shadow: 0 24px 60px rgba(0, 0, 0, .35);
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -40,10 +43,7 @@
 
     a { color: inherit; text-decoration: none; }
 
-    .container {
-      width: min(1120px, calc(100% - 40px));
-      margin: 0 auto;
-    }
+    .container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 
     .site-header {
       position: sticky;
@@ -84,9 +84,7 @@
     }
 
     .nav { display: flex; align-items: center; gap: 24px; }
-
     .nav a { color: var(--muted); font-size: 14px; font-weight: 500; }
-
     .nav a:hover { color: var(--text); }
 
     .btn {
@@ -115,12 +113,7 @@
       box-shadow: 0 14px 32px rgba(79, 70, 229, .36);
     }
 
-    .btn:disabled {
-      opacity: .45;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
 
     .btn-outline {
       background: transparent;
@@ -130,7 +123,6 @@
     }
 
     .btn-outline:hover { border-color: var(--accent-2); background: rgba(79, 70, 229, .1); }
-
     .btn-sm { padding: 7px 11px; font-size: 12px; }
 
     .app-main { padding: 48px 0 80px; }
@@ -159,13 +151,7 @@
       margin-bottom: 14px;
     }
 
-    .app-head h1 {
-      margin: 0;
-      font-size: clamp(30px, 4vw, 44px);
-      line-height: 1.1;
-      letter-spacing: -.035em;
-    }
-
+    .app-head h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.035em; }
     .app-head p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 
     .limit-card {
@@ -177,7 +163,6 @@
     }
 
     .limit-label { font-size: 13px; color: var(--muted); }
-
     .limit-label strong { color: var(--text); font-size: 16px; }
 
     .progress {
@@ -205,18 +190,11 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
     }
 
     .field { display: grid; gap: 7px; }
-
-    .field > span {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
+    .field > span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
     .field input[type="text"] {
       width: 100%;
@@ -231,16 +209,48 @@
     }
 
     .field input[type="text"]:focus { border-color: var(--accent-2); }
-
     .radius-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-
     .radius-row strong { color: var(--accent-2); font-size: 13px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
+    .loader {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(139, 131, 255, .35);
+      border-radius: 10px;
+      background: rgba(79, 70, 229, .12);
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 600;
     }
+
+    .loader[hidden] { display: none; }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(139, 131, 255, .3);
+      border-top-color: var(--accent-2);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(248, 113, 113, .35);
+      border-radius: 10px;
+      background: rgba(248, 113, 113, .1);
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .error-box[hidden] { display: none; }
 
     .results-card {
       background: var(--surface);
@@ -259,24 +269,10 @@
     }
 
     .results-head h2 { margin: 0; font-size: 17px; }
-
-    .demo-note {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--warning);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
+    .api-note { display: inline-flex; align-items: center; gap: 7px; color: var(--success); font-size: 12px; font-weight: 600; }
     .table-wrap { overflow-x: auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 860px;
-      font-size: 13px;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 13px; }
 
     th, td {
       padding: 13px 14px;
@@ -295,9 +291,7 @@
     }
 
     tbody tr:hover { background: rgba(79, 70, 229, .06); }
-
     td.name { font-weight: 600; }
-
     .rating { color: var(--warning); font-weight: 600; }
 
     .score {
@@ -312,22 +306,9 @@
       color: var(--success);
     }
 
-    .score.mid {
-      background: rgba(251, 191, 36, .12);
-      color: var(--warning);
-    }
-
-    .score.low {
-      background: rgba(248, 113, 113, .12);
-      color: #f87171;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 44px 16px;
-      white-space: normal;
-    }
+    .score.mid { background: rgba(251, 191, 36, .12); color: var(--warning); }
+    .score.low { background: rgba(248, 113, 113, .12); color: var(--danger); }
+    .empty { text-align: center; color: var(--muted); padding: 44px 16px; white-space: normal; }
 
     .modal {
       position: fixed;
@@ -351,14 +332,7 @@
       box-shadow: var(--shadow);
     }
 
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 14px;
-    }
-
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
     .modal-head h3 { margin: 0; font-size: 18px; }
 
     .modal-close {
@@ -391,13 +365,7 @@
     }
 
     textarea:focus { border-color: var(--accent-2); }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
     @media (max-width: 900px) {
       .search-card { grid-template-columns: 1fr 1fr; }
@@ -434,13 +402,13 @@
   <main class="container app-main">
     <div class="app-head">
       <div>
-        <span class="eyebrow">⚡ Демо-режим · генерація лідів</span>
+        <span class="eyebrow">🌐 Реальний пошук · Apify</span>
         <h1>Пошук клієнтів без сайту</h1>
-        <p>Вкажіть нішу, місто та радіус — SiteGap згенерує приклади лідів для перевірки інтерфейсу.</p>
+        <p>Вкажіть нішу, місто та радіус — SiteGap знайде бізнеси без сайту через Google Maps.</p>
       </div>
 
       <div class="limit-card">
-        <div class="limit-label">Лідів знайдено: <strong id="foundCount">0</strong> / ліміт 150 (Starter)</div>
+        <div class="limit-label">Лідів знайдено: <strong id="foundCount">0</strong> / ліміт <span id="limitValue">150</span> (Starter)</div>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="progressWrap">
           <div id="progressBar"></div>
         </div>
@@ -463,14 +431,21 @@
           <strong><span id="radiusValue">10</span> км</strong>
         </div>
       </div>
-      <button class="btn" type="submit">Знайти лідів</button>
+      <button class="btn" id="searchBtn" type="submit">Знайти лідів</button>
     </form>
+
+    <div class="loader" id="loader" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Шукаємо лідів через Google Maps… це може зайняти до 2 хвилин.</span>
+    </div>
+
+    <div class="error-box" id="errorBox" hidden></div>
 
     <section class="results-card">
       <div class="results-head">
         <div>
           <h2>Результати пошуку</h2>
-          <span class="demo-note">● Демо-дані, не реальні бізнеси</span>
+          <span class="api-note">● Дані через Apify API</span>
         </div>
         <button class="btn btn-outline btn-sm" id="exportBtn" type="button" disabled>Експорт CSV</button>
       </div>
@@ -514,13 +489,20 @@
 
   <script>
     (function () {
+      const base = String(window.LEADS_API_BASE || '').replace(/\/+$/, '');
+      const endpoint = base ? base + '/api/leads' : '/api/leads';
+
       const form = document.getElementById('searchForm');
       const nicheInput = document.getElementById('niche');
       const cityInput = document.getElementById('city');
       const radiusInput = document.getElementById('radius');
       const radiusValue = document.getElementById('radiusValue');
+      const searchBtn = document.getElementById('searchBtn');
+      const loader = document.getElementById('loader');
+      const errorBox = document.getElementById('errorBox');
       const leadsBody = document.getElementById('leadsBody');
       const foundCount = document.getElementById('foundCount');
+      const limitValue = document.getElementById('limitValue');
       const progressBar = document.getElementById('progressBar');
       const progressWrap = document.getElementById('progressWrap');
       const exportBtn = document.getElementById('exportBtn');
@@ -531,43 +513,12 @@
       const doneBtn = document.getElementById('doneBtn');
 
       let leads = [];
-
-      const prefixes = ['Нова', 'Центр', 'Сімейна', 'Сучасна', 'Перша', 'Клініка', 'Студія', 'Майстерня', 'Профі', 'Ательє'];
-      const suffixes = ['Добро', 'Плюс', 'Стиль', 'Про', 'Лайн', 'Груп', 'Сервіс', 'Хаус', 'Експерт', 'Новація'];
+      let currentCity = '';
+      let currentNiche = '';
 
       function capitalize(value) {
         const text = String(value || '').trim();
         return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
-      }
-
-      function randomFrom(list) {
-        return list[Math.floor(Math.random() * list.length)];
-      }
-
-      function randomPhone() {
-        const area = 100 + Math.floor(Math.random() * 800);
-        const first = 100 + Math.floor(Math.random() * 800);
-        const last = 1000 + Math.floor(Math.random() * 9000);
-        return '+49 ' + area + ' ' + first + ' ' + last;
-      }
-
-      function makeLeads(niche, city, count) {
-        const result = [];
-        for (let i = 0; i < count; i += 1) {
-          const name = randomFrom(prefixes) + ' ' + capitalize(niche) + ' ' + randomFrom(suffixes);
-          const rating = (3.5 + Math.random() * 1.5).toFixed(1);
-          result.push({
-            name: name,
-            category: capitalize(niche),
-            phone: randomPhone(),
-            rating: Number(rating),
-            reviews: 8 + Math.floor(Math.random() * 240),
-            score: Math.floor(Math.random() * 101),
-            city: capitalize(city),
-            niche: capitalize(niche),
-          });
-        }
-        return result;
       }
 
       function scoreClass(score) {
@@ -597,22 +548,23 @@
           nameCell.textContent = lead.name;
 
           const categoryCell = document.createElement('td');
-          categoryCell.textContent = lead.category;
+          categoryCell.textContent = lead.category || currentNiche;
 
           const phoneCell = document.createElement('td');
-          phoneCell.textContent = lead.phone;
+          phoneCell.textContent = lead.phone || '—';
 
           const ratingCell = document.createElement('td');
           ratingCell.className = 'rating';
-          ratingCell.textContent = '★ ' + lead.rating.toFixed(1);
+          ratingCell.textContent = '★ ' + Number(lead.rating || 0).toFixed(1);
 
           const reviewsCell = document.createElement('td');
-          reviewsCell.textContent = String(lead.reviews);
+          reviewsCell.textContent = String(lead.reviews || 0);
 
           const scoreCell = document.createElement('td');
           const scoreBadge = document.createElement('span');
-          scoreBadge.className = scoreClass(lead.score);
-          scoreBadge.textContent = String(lead.score);
+          const score = Number(lead.score || 0);
+          scoreBadge.className = scoreClass(score);
+          scoreBadge.textContent = String(score);
           scoreCell.appendChild(scoreBadge);
 
           const actionCell = document.createElement('td');
@@ -634,18 +586,28 @@
         });
       }
 
-      function updateCounter() {
-        const total = leads.length;
-        const percent = Math.min(100, (total / 150) * 100);
+      function updateCounter(used, limit) {
+        const total = Number(used || leads.length || 0);
+        const max = Number(limit || 150);
+        const percent = Math.min(100, (total / max) * 100);
         foundCount.textContent = String(total);
+        limitValue.textContent = String(max);
         progressBar.style.width = percent + '%';
         progressWrap.setAttribute('aria-valuenow', String(total));
-        exportBtn.disabled = total === 0;
+        progressWrap.setAttribute('aria-valuemax', String(max));
+        exportBtn.disabled = leads.length === 0;
+      }
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
       }
 
       function openLetter(lead) {
+        const city = capitalize(currentCity);
+        const niche = capitalize(currentNiche);
         letterText.value =
-          'Вітаю! Бачу, що у місті ' + lead.city + ' ви — один із найкращих представників категорії «' + lead.niche + '».' +
+          'Вітаю! Бачу, що у місті ' + city + ' ви — один із найкращих представників категорії «' + niche + '».' +
           '\n\nЯ вже зробив концепт сайту для ' + lead.name + ' — хочете подивитися? Безкоштовно і без зобов\'язань.' +
           '\n\nЗ повагою,\n[Ваше ім\'я]';
         modal.hidden = false;
@@ -663,7 +625,15 @@
       function exportCsv() {
         const header = ['Назва', 'Категорія', 'Телефон', 'Рейтинг', 'Відгуки', 'Оцінка ліда', 'Місто'];
         const rows = [header].concat(leads.map(function (lead) {
-          return [lead.name, lead.category, lead.phone, lead.rating.toFixed(1), lead.reviews, lead.score, lead.city];
+          return [
+            lead.name,
+            lead.category || currentNiche,
+            lead.phone || '',
+            Number(lead.rating || 0).toFixed(1),
+            lead.reviews || 0,
+            lead.score || 0,
+            currentCity,
+          ];
         }));
         const csv = '\uFEFF' + rows.map(function (row) {
           return row.map(csvValue).join(';');
@@ -683,14 +653,53 @@
         radiusValue.textContent = radiusInput.value;
       });
 
-      form.addEventListener('submit', function (event) {
+      form.addEventListener('submit', async function (event) {
         event.preventDefault();
+        errorBox.hidden = true;
+
         const niche = nicheInput.value.trim();
         const city = cityInput.value.trim();
-        if (!niche || !city) return;
-        leads = makeLeads(niche, city, 10);
-        renderTable();
-        updateCounter();
+        if (!niche || !city) {
+          showError('Вкажіть нішу та місто.');
+          return;
+        }
+
+        currentNiche = niche;
+        currentCity = city;
+
+        loader.hidden = false;
+        searchBtn.disabled = true;
+        searchBtn.textContent = 'Шукаємо…';
+
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              niche: niche,
+              city: city,
+              radius: Number(radiusInput.value),
+            }),
+          });
+
+          const data = await response.json().catch(function () { return {}; });
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Не вдалося отримати ліди (HTTP ' + response.status + ').');
+          }
+
+          leads = Array.isArray(data.leads) ? data.leads : [];
+          renderTable();
+          updateCounter(data.used, data.limit);
+        } catch (error) {
+          leads = [];
+          renderTable();
+          showError(error && error.message ? error.message : 'Сталася помилка запиту.');
+        } finally {
+          loader.hidden = true;
+          searchBtn.disabled = false;
+          searchBtn.textContent = 'Знайти лідів';
+        }
       });
 
       exportBtn.addEventListener('click', exportCsv);
