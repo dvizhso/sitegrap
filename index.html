@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="uk" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteGap — знайди клієнтів, яким потрібен сайт</title>
+  <meta name="description" content="SiteGap сканує Google Maps і знаходить малі бізнеси без сайту. Перші 20 лідів безкоштовно.">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --surface: #131320;
+      --surface-2: #191928;
+      --border: #27273d;
+      --text: #f5f5f7;
+      --muted: #a1a1b5;
+      --accent: #4F46E5;
+      --accent-2: #8b83ff;
+      --success: #34d399;
+      --radius: 16px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .no-js .reveal { opacity: 1; transform: none; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 18, .86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 20px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent);
+      font-size: 16px;
+      box-shadow: 0 8px 22px rgba(79, 70, 229, .35);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .2s ease;
+    }
+
+    .nav a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+      box-shadow: 0 10px 26px rgba(79, 70, 229, .28);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #5b52f0;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(79, 70, 229, .36);
+    }
+
+    .btn-lg { padding: 16px 24px; font-size: 15px; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      box-shadow: none;
+      color: var(--text);
+    }
+
+    .btn-outline:hover { border-color: var(--accent-2); background: rgba(79, 70, 229, .1); }
+
+    .hero { padding: 92px 0 70px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid rgba(139, 131, 255, .35);
+      border-radius: 999px;
+      background: rgba(79, 70, 229, .12);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 5.2vw, 60px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      margin: 22px 0 30px;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    .hero-micro { color: var(--muted); font-size: 12px; margin-top: 16px; }
+
+    .mock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transform: rotate(1deg);
+    }
+
+    .mock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mock-dots span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: #3a3a52;
+    }
+
+    .mock-dots span:first-child { background: var(--accent); }
+
+    .mock-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .mock-search {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      padding: 0 11px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #0f0f1a;
+      color: #71718c;
+      font-size: 12px;
+    }
+
+    .mock-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .biz { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .biz-avatar {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .biz-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+
+    .biz-meta { font-size: 11px; color: var(--muted); }
+
+    .rating { color: #fbbf24; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, .25);
+      background: rgba(52, 211, 153, .1);
+      color: var(--success);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mock-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .section { padding: 80px 0; }
+
+    .section-head { max-width: 680px; margin-bottom: 36px; }
+
+    .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+
+    .section-kicker {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(28px, 3.6vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+    }
+
+    .section-head p { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+
+    .steps-grid, .benefits-grid, .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step, .benefit, .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .step-icon, .benefit-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(79, 70, 229, .15);
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .step-num {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .step h3, .benefit h3 {
+      margin: 8px 0 10px;
+      font-size: 18px;
+      letter-spacing: -.01em;
+    }
+
+    .step p, .benefit p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .math {
+      background: linear-gradient(180deg, rgba(79, 70, 229, .14), rgba(19, 19, 32, .6));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 40px 28px;
+      text-align: center;
+    }
+
+    .math h2 {
+      margin: 0 0 30px;
+      font-size: clamp(26px, 3.4vw, 36px);
+      letter-spacing: -.03em;
+    }
+
+    .math-flow {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .math-item {
+      flex: 1 1 170px;
+      min-width: 150px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 24px 16px;
+    }
+
+    .math-value {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+    }
+
+    .math-value.accent { color: var(--accent-2); }
+
+    .math-label { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+    .math-arrow {
+      align-self: center;
+      color: var(--accent-2);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .math-caption {
+      margin: 28px 0 0;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .billing {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      width: max-content;
+      margin: 0 auto 30px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .billing button {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 16px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .billing button.active { background: var(--accent); color: #fff; }
+
+    .plan { display: flex; flex-direction: column; position: relative; }
+
+    .plan.popular {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 24px 60px rgba(79, 70, 229, .18);
+    }
+
+    .badge {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .plan-name {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .price { display: flex; align-items: baseline; gap: 6px; margin: 14px 0 4px; }
+
+    .price-amount { font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+
+    .price-period { color: var(--muted); font-size: 14px; }
+
+    .price-note { min-height: 18px; color: var(--accent-2); font-size: 12px; font-weight: 600; }
+
+    .plan ul { list-style: none; margin: 22px 0 26px; padding: 0; }
+
+    .plan li {
+      position: relative;
+      padding: 9px 0 9px 26px;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      color: #d8d8e4;
+      font-size: 14px;
+    }
+
+    .plan li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .plan .btn { margin-top: auto; width: 100%; }
+
+    .pricing-note { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    .faq-list { max-width: 780px; margin: 0 auto; }
+
+    .faq-item {
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .faq-icon { color: var(--accent-2); font-size: 20px; transition: transform .2s ease; }
+
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+    }
+
+    .faq-answer p { margin: 0; padding: 0 20px 20px; color: var(--muted); font-size: 14px; }
+
+    .faq-item.open .faq-answer { max-height: 320px; }
+
+    .site-footer { border-top: 1px solid var(--border); padding: 36px 0; }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links { display: flex; gap: 22px; flex-wrap: wrap; }
+
+    .footer-links a { color: var(--muted); font-size: 13px; }
+
+    .footer-links a:hover { color: var(--text); }
+
+    .copyright { color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+      .mock { max-width: 560px; transform: none; }
+      .steps-grid, .benefits-grid, .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+      .plan.popular { order: -1; }
+    }
+
+    @media (max-width: 760px) {
+      .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; }
+      .nav { order: 3; width: 100%; justify-content: space-between; gap: 12px; overflow-x: auto; }
+      .site-header .btn { padding: 10px 14px; font-size: 12px; }
+      .hero { padding: 64px 0 50px; }
+      .hero-sub { font-size: 16px; }
+      .section { padding: 60px 0; }
+      .steps-grid, .benefits-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .math { padding: 30px 18px; }
+      .math-arrow { transform: rotate(90deg); }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .btn, .faq-icon, .faq-answer { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#top" aria-label="SiteGap — на головну">
+        <span class="logo-icon" aria-hidden="true">🔍</span>
+        <span>SiteGap</span>
+      </a>
+      <nav class="nav" aria-label="Головна навігація">
+        <a href="#benefits">Переваги</a>
+        <a href="#pricing">Ціни</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn" href="#pricing">Спробувати безкоштовно</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">🔍 Пошук клієнтів без сайту</span>
+          <h1>Знайди 150 клієнтів, яким потрібен сайт — за 10 хвилин</h1>
+          <p class="hero-sub">SiteGap сканує Google Maps і знаходить малі бізнеси без сайту. Один клієнт — і підписка окупилась у 10 разів.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lg" href="#pricing">Отримати перші 20 лідів безкоштовно</a>
+            <a class="btn btn-lg btn-outline" href="#pricing">Дивитись тарифи</a>
+          </div>
+          <p class="hero-micro">7 днів безкоштовно · Без картки · Скасування в будь-який момент</p>
+        </div>
+
+        <div class="reveal" aria-label="Макет дашборда SiteGap">
+          <div class="mock">
+            <div class="mock-head">
+              <div class="mock-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="mock-title">SiteGap · Стоматології · Фрайбург</div>
+            </div>
+            <div class="mock-search">🔎 &nbsp;Пошук за нішею та містом…</div>
+
+            <div class="mock-row">
+              <div class="biz">
+                <div class="biz-avatar" aria-hidden="true">ЗК</div>
+                <div>
+                  <div class="biz-name">Zahnklinik Freiburg</div>
+                  <div class="biz-meta">⭐ 4.8 · Kaiser-Joseph-Str. 12 · +49 761 123456</div>
+                </div>
+              </div>
+              <div><div class="rating">★ 4.8</div><span class="pill">без сайту</span></div>
+            </div>
+
+            <div class="mock-row">
+              <div class="biz">
+                <div class="biz-avatar" aria-hidden="true">ДЦ</div>
+                <div>
+                  <div class="biz-name">Dental Center Breisgau</div>
+                  <div class="biz-meta">⭐ 4.6 · Schoferstr. 4 · +49 761 654321</div>
+                </div>
+              </div>
+              <div><div class="rating">★ 4.6</div><span class="pill">без сайту</span></div>
+            </div>
+
+            <div class="mock-row">
+              <div class="biz">
+                <div class="biz-avatar" aria-hidden="true">МЗ</div>
+                <div>
+                  <div class="biz-name">Müller Zahnarztpraxis</div>
+                  <div class="biz-meta">⭐ 4.9 · Günterstalstr. 77 · +49 761 998877</div>
+                </div>
+              </div>
+              <div><div class="rating">★ 4.9</div><span class="pill">без сайту</span></div>
+            </div>
+
+            <div class="mock-row">
+              <div class="biz">
+                <div class="biz-avatar" aria-hidden="true">ФЦ</div>
+                <div>
+                  <div class="biz-name">Freiburger Zahn Studio</div>
+                  <div class="biz-meta">⭐ 4.4 · Bertoldstr. 21 · +49 761 445566</div>
+                </div>
+              </div>
+              <div><div class="rating">★ 4.4</div><span class="pill">без сайту</span></div>
+            </div>
+
+            <div class="mock-foot">
+              <span>Знайдено: 150 бізнесів</span>
+              <span>Оновлено щойно</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Як це працює</div>
+          <h2>Від ніші до готових контактів за три кроки</h2>
+          <p>Без ручного пошуку, таблиць і годин монотонної роботи.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step reveal">
+            <div class="step-icon" aria-hidden="true">🎯</div>
+            <div class="step-num">Крок 1</div>
+            <h3>Обери нішу та місто</h3>
+            <p>Наприклад: «стоматології, Фрайбург». SiteGap розуміє будь-яку локальну нішу.</p>
+          </article>
+
+          <article class="step reveal">
+            <div class="step-icon" aria-hidden="true">🗺️</div>
+            <div class="step-num">Крок 2</div>
+            <h3>Сканування Google Maps</h3>
+            <p>SiteGap перевіряє профілі й фільтрує бізнеси, у яких немає власного сайту.</p>
+          </article>
+
+          <article class="step reveal">
+            <div class="step-icon" aria-hidden="true">📋</div>
+            <div class="step-num">Крок 3</div>
+            <h3>Готовий список лідів</h3>
+            <p>Отримуй телефони, рейтинги, адреси та готові шаблони повідомлень.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benefits">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Переваги</div>
+          <h2>Інструмент, який окупається з першого клієнта</h2>
+          <p>Створений для фрілансерів і малих агенцій, які продають сайти локальному бізнесу.</p>
+        </div>
+
+        <div class="benefits-grid">
+          <article class="benefit reveal">
+            <div class="benefit-icon" aria-hidden="true">⚡</div>
+            <h3>10 год → 10 хв</h3>
+            <p>Замість ручного пошуку в Maps ти отримуєш готовий список за хвилини.</p>
+          </article>
+
+          <article class="benefit reveal">
+            <div class="benefit-icon" aria-hidden="true">📊</div>
+            <h3>Оцінка лідів 0–100</h3>
+            <p>Бачиш, які бізнеси варто контактувати першими, а які — пропустити.</p>
+          </article>
+
+          <article class="benefit reveal">
+            <div class="benefit-icon" aria-hidden="true">✉️</div>
+            <h3>Готові шаблони листів</h3>
+            <p>Персональне повідомлення для кожного ліда — без написання з нуля.</p>
+          </article>
+
+          <article class="benefit reveal">
+            <div class="benefit-icon" aria-hidden="true">🔁</div>
+            <h3>Моніторинг щотижня</h3>
+            <p>SiteGap стежить за новими бізнесами у твоїй ніші та місті.</p>
+          </article>
+
+          <article class="benefit reveal">
+            <div class="benefit-icon" aria-hidden="true">📤</div>
+            <h3>Експорт у CSV / Excel</h3>
+            <p>Забирай лідів у зручному форматі й використовуй у своєму CRM.</p>
+          </article>
+
+          <article class="benefit reveal">
+            <div class="benefit-icon" aria-hidden="true">🌍</div>
+            <h3>Працює у 20+ країнах</h3>
+            <p>Географія не обмежується однією країною або містом.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="math">
+      <div class="container">
+        <div class="math reveal">
+          <h2>Математика, яка не бреше</h2>
+          <div class="math-flow">
+            <div class="math-item">
+              <div class="math-value">$19</div>
+              <div class="math-label">Підписка Starter</div>
+            </div>
+            <div class="math-arrow" aria-hidden="true">→</div>
+            <div class="math-item">
+              <div class="math-value">150</div>
+              <div class="math-label">Лідів за місяць</div>
+            </div>
+            <div class="math-arrow" aria-hidden="true">→</div>
+            <div class="math-item">
+              <div class="math-value">1</div>
+              <div class="math-label">Клієнт на 150 лідів</div>
+            </div>
+            <div class="math-arrow" aria-hidden="true">→</div>
+            <div class="math-item">
+              <div class="math-value accent">$200</div>
+              <div class="math-label">Заробітку з одного сайту</div>
+            </div>
+          </div>
+          <p class="math-caption">Підписка окупається з першого клієнта.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-head center reveal">
+          <div class="section-kicker">Тарифи</div>
+          <h2>Обери свій темп пошуку клієнтів</h2>
+          <p>Почни безкоштовно. Плати тільки тоді, коли бачиш результат.</p>
+        </div>
+
+        <div class="billing reveal" role="group" aria-label="Період оплати">
+          <button type="button" class="active" data-cycle="month" aria-pressed="true">Місяць</button>
+          <button type="button" data-cycle="year" aria-pressed="false">Рік −25%</button>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="plan reveal">
+            <div class="plan-name">Starter</div>
+            <div class="price"><span class="price-amount">19</span><span class="price-period">$/міс</span></div>
+            <div class="price-note">Місячна оплата</div>
+            <ul>
+              <li>150 лідів на місяць</li>
+              <li>1 місто</li>
+              <li>CSV-експорт</li>
+            </ul>
+            <a class="btn btn-outline" href="#pricing">Почати безкоштовно</a>
+          </article>
+
+          <article class="plan popular reveal">
+            <span class="badge">Популярний</span>
+            <div class="plan-name">Pro</div>
+            <div class="price"><span class="price-amount">49</span><span class="price-period">$/міс</span></div>
+            <div class="price-note">Місячна оплата</div>
+            <ul>
+              <li>600 лідів на місяць</li>
+              <li>Необмежені міста</li>
+              <li>Оцінка лідів 0–100</li>
+              <li>Шаблони листів</li>
+            </ul>
+            <a class="btn" href="#pricing">Почати безкоштовно</a>
+          </article>
+
+          <article class="plan reveal">
+            <div class="plan-name">Agency</div>
+            <div class="price"><span class="price-amount">99</span><span class="price-period">$/міс</span></div>
+            <div class="price-note">Місячна оплата</div>
+            <ul>
+              <li>3000 лідів на місяць</li>
+              <li>API-доступ</li>
+              <li>Щотижневий автопошук</li>
+              <li>Пріоритетна підтримка</li>
+            </ul>
+            <a class="btn btn-outline" href="#pricing">Почати безкоштовно</a>
+          </article>
+        </div>
+
+        <p class="pricing-note">7 днів безкоштовно. Без картки. Знижка 25% при річній оплаті.</p>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head center reveal">
+          <div class="section-kicker">FAQ</div>
+          <h2>Відповіді на головні питання</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span>Як саме знаходяться ліди?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>SiteGap аналізує публічні профілі бізнесів у Google Maps за обраною нішею та містом і перевіряє, чи є у них власний сайт. У результаті ви отримуєте список із контактами, рейтингами та адресами.</p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span>Чи це законно?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Ми працюємо з публічно доступними даними та дотримуємося правил платформи. Перед комерційним використанням даних у вашій країні перевірте місцеві вимоги до контактів і захисту інформації.</p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span>Чи потрібен власний API-ключ?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Для старту — ні. SiteGap працює одразу після реєстрації. Власний ключ може знадобитися пізніше для розширених сценаріїв та інтеграцій.</p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span>Чи можна скасувати підписку?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Так. Підписку можна скасувати в будь-який момент в особистому кабінеті — без дзвінків і пояснень.</p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span>Чи є пробний період?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Так. 7 днів безкоштовно і без банківської картки. За цей час ви можете отримати перші 20 лідів і оцінити результат.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="logo" href="#top">
+        <span class="logo-icon" aria-hidden="true">🔍</span>
+        <span>SiteGap</span>
+      </a>
+      <nav class="footer-links" aria-label="Посилання в підвалі">
+        <a href="#benefits">Переваги</a>
+        <a href="#pricing">Ціни</a>
+        <a href="#faq">FAQ</a>
+        <a href="#top">Нагору ↑</a>
+      </nav>
+      <span class="copyright">© 2026 SiteGap</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const revealElements = document.querySelectorAll('.reveal');
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        revealElements.forEach(function (element) {
+          observer.observe(element);
+        });
+      } else {
+        revealElements.forEach(function (element) {
+          element.classList.add('visible');
+        });
+      }
+
+      const priceSets = {
+        month: [19, 49, 99],
+        year: [14, 37, 74]
+      };
+
+      const billingButtons = document.querySelectorAll('.billing button');
+      const priceAmounts = document.querySelectorAll('.price-amount');
+      const priceNotes = document.querySelectorAll('.price-note');
+
+      function setBilling(cycle) {
+        const values = priceSets[cycle];
+        priceAmounts.forEach(function (element, index) {
+          element.textContent = String(values[index]);
+        });
+        priceNotes.forEach(function (element) {
+          element.textContent = cycle === 'year' ? 'Річна оплата · економія 25%' : 'Місячна оплата';
+        });
+        billingButtons.forEach(function (button) {
+          const active = button.getAttribute('data-cycle') === cycle;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      billingButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          setBilling(button.getAttribute('data-cycle'));
+        });
+      });
+
+      const faqItems = document.querySelectorAll('.faq-item');
+
+      faqItems.forEach(function (item) {
+        const question = item.querySelector('.faq-question');
+        question.addEventListener('click', function () {
+          const willOpen = !item.classList.contains('open');
+
+          faqItems.forEach(function (other) {
+            other.classList.remove('open');
+            const otherQuestion = other.querySelector('.faq-question');
+            otherQuestion.setAttribute('aria-expanded', 'false');
+          });
+
+          if (willOpen) {
+            item.classList.add('open');
+            question.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
